@@ -73,7 +73,7 @@ winget install Gyan.FFmpeg
 winget install OpenJS.NodeJS.LTS
 ```
 
-Close the terminal and open a new one so it finds them.
+Close the terminal and open a new one so it finds them (if Claude installed them for you, restart Claude Code).
 
 **2. Get the skill** into Claude Code's skills folder.
 
@@ -96,9 +96,13 @@ uv pip install -r scripts/requirements.txt --torch-backend cpu
 uv pip install --no-deps rapidocr_onnxruntime
 ```
 
+If uv says `--torch-backend` is an unexpected argument, it's an older uv: update it (`uv self update`, or
+`winget upgrade astral-sh.uv` / `brew upgrade uv`) and run the line again.
+
 **4. Check it.** Mac: `.venv/bin/python -I scripts/doctor.py`, Windows:
 `.venv\Scripts\python.exe -I scripts\doctor.py`. It lists anything missing with the command that
-fixes it. Add `--fetch-models` to download the models now instead of on the first video.
+fixes it. Add `--fetch-models` to download the models now instead of on the first video. On Windows the download
+prints warnings about symlinks: they're harmless, and the check ends with "Ready."
 
 ## Use it
 
