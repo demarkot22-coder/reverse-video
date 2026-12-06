@@ -30,7 +30,7 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from common import (audio_array, decode, even, find_demucs, font, hexcol, load, log, probe, run,  # noqa: E402
+from common import (audio_array, decode, even, find_demucs, font, hexcol, load, log, probe, run, vf_file,  # noqa: E402
                     save, tc)
 
 ap = argparse.ArgumentParser()
@@ -718,7 +718,7 @@ def captions_precise(band, sp_words):
     Hs = even(720 * hb / Wf)
     flt = out / "_filter.txt"
     flt.write_text(f"fps={FPS},select='not(mod(n,{k}))',crop={Wf}:{hb}:0:{y0},scale=720:{Hs}:flags=area", encoding="utf-8")
-    run(["ffmpeg", "-y", "-v", "error", "-i", MP4, "-/filter:v", flt, "-fps_mode", "passthrough", "-q:v", "2", out / "%05d.jpg"])
+    run(["ffmpeg", "-y", "-v", "error", "-i", MP4, *vf_file(flt), "-fps_mode", "passthrough", "-q:v", "2", out / "%05d.jpg"])
     files = sorted(out.glob("*.jpg"))
     eng = RapidOCR(det_limit_side_len=736, det_limit_type="max", det_model_path=None)
     samples, crops = [], []
@@ -1221,7 +1221,7 @@ def grab_idx(idx, tail, out):
     expr = "+".join(f"eq(n,{i})" for i in idx)
     flt = out / "_filter.txt"
     flt.write_text(f"fps={FPS},select='{expr}'" + (f",{tail}" if tail else ""), encoding="utf-8")
-    r = run(["ffmpeg", "-y", "-v", "error", "-i", MP4, "-/filter:v", flt, "-fps_mode", "passthrough", "-q:v", "2",
+    r = run(["ffmpeg", "-y", "-v", "error", "-i", MP4, *vf_file(flt), "-fps_mode", "passthrough", "-q:v", "2",
              out / "%05d.jpg"])
     files = sorted(out.glob("*.jpg"))
     if len(files) != len(idx):

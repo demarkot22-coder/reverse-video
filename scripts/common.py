@@ -1,5 +1,6 @@
 """Shared helpers for the reverse-video scripts: ffmpeg/ffprobe, decoding, fonts, time formatting, JSON."""
 import json
+import re
 import os
 import subprocess
 import sys
@@ -19,6 +20,20 @@ except Exception:
 def run(cmd, text=True, **kw):
     return subprocess.run([str(c) for c in cmd], capture_output=True, text=text,
                           errors="replace" if text else None, **kw)
+
+
+_VF_OPT = None
+
+
+def vf_file(path):
+    """ffmpeg args that read a video filter graph from a file: `-/filter:v` on ffmpeg 7+, `-filter_script:v` before
+    (ffmpeg 6, e.g. Ubuntu 24.04's 6.1, doesn't know `-/filter:v` and grabs no frames at all)."""
+    global _VF_OPT
+    if _VF_OPT is None:
+        r = run(["ffmpeg", "-hide_banner", "-version"])
+        m = re.search(r"ffmpeg version n?(\d+)\.", r.stdout or "")
+        _VF_OPT = "-filter_script:v" if m and int(m.group(1)) < 7 else "-/filter:v"
+    return [_VF_OPT, path]
 
 
 def log(*a):
