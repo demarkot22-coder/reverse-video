@@ -45,6 +45,15 @@ args = ap.parse_args()
 
 WD = Path(args.workdir).resolve()
 MP4 = WD / "video.mp4"
+
+
+def _filter_file_opt():
+    """ffmpeg 7+ reads a filter graph from a file with -/filter:v; ffmpeg 6 and older only know -filter_script:v."""
+    m = re.search(r"ffmpeg version n?(\d+)", run(["ffmpeg", "-hide_banner", "-version"]).stdout or "")
+    return "-/filter:v" if m is None or int(m.group(1)) >= 7 else "-filter_script:v"
+
+
+FILTER_FILE = _filter_file_opt()
 C = WD / "cache"
 IMG = WD / "img"
 FR = WD / "frames"
@@ -718,7 +727,7 @@ def captions_precise(band, sp_words):
     Hs = even(720 * hb / Wf)
     flt = out / "_filter.txt"
     flt.write_text(f"fps={FPS},select='not(mod(n,{k}))',crop={Wf}:{hb}:0:{y0},scale=720:{Hs}:flags=area", encoding="utf-8")
-    run(["ffmpeg", "-y", "-v", "error", "-i", MP4, "-/filter:v", flt, "-fps_mode", "passthrough", "-q:v", "2", out / "%05d.jpg"])
+    run(["ffmpeg", "-y", "-v", "error", "-i", MP4, FILTER_FILE, flt, "-fps_mode", "passthrough", "-q:v", "2", out / "%05d.jpg"])
     files = sorted(out.glob("*.jpg"))
     eng = RapidOCR(det_limit_side_len=736, det_limit_type="max", det_model_path=None)
     samples, crops = [], []
@@ -1221,7 +1230,7 @@ def grab_idx(idx, tail, out):
     expr = "+".join(f"eq(n,{i})" for i in idx)
     flt = out / "_filter.txt"
     flt.write_text(f"fps={FPS},select='{expr}'" + (f",{tail}" if tail else ""), encoding="utf-8")
-    r = run(["ffmpeg", "-y", "-v", "error", "-i", MP4, "-/filter:v", flt, "-fps_mode", "passthrough", "-q:v", "2",
+    r = run(["ffmpeg", "-y", "-v", "error", "-i", MP4, FILTER_FILE, flt, "-fps_mode", "passthrough", "-q:v", "2",
              out / "%05d.jpg"])
     files = sorted(out.glob("*.jpg"))
     if len(files) != len(idx):
