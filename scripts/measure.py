@@ -56,6 +56,20 @@ T0 = time.time()
 YUNET = Path.home() / ".cache" / "reverse-video" / "models" / "yunet.onnx"
 YUNET_URL = "https://github.com/opencv/opencv_zoo/raw/main/models/face_detection_yunet/face_detection_yunet_2023mar.onnx"
 
+
+def _filter_opt():
+    """ffmpeg 7 reads a filter graph from a file with -/filter:v; ffmpeg 6 and older only know -filter_script:v."""
+    import subprocess
+    try:
+        v = subprocess.run(["ffmpeg", "-version"], capture_output=True, text=True).stdout.split()[2]
+        major = int(re.match(r"n?(\d+)", v).group(1))
+    except Exception:
+        return "-/filter:v"
+    return "-/filter:v" if major >= 7 else "-filter_script:v"
+
+
+FILTER_OPT = _filter_opt()
+
 CUT_COL = {"new": (235, 235, 235), "jump": (240, 180, 60), "punch": (80, 200, 230), "transition": (220, 90, 200),
            "start": (120, 120, 120)}
 BG = (20, 19, 18)
@@ -718,7 +732,7 @@ def captions_precise(band, sp_words):
     Hs = even(720 * hb / Wf)
     flt = out / "_filter.txt"
     flt.write_text(f"fps={FPS},select='not(mod(n,{k}))',crop={Wf}:{hb}:0:{y0},scale=720:{Hs}:flags=area", encoding="utf-8")
-    run(["ffmpeg", "-y", "-v", "error", "-i", MP4, "-/filter:v", flt, "-fps_mode", "passthrough", "-q:v", "2", out / "%05d.jpg"])
+    run(["ffmpeg", "-y", "-v", "error", "-i", MP4, FILTER_OPT, flt, "-fps_mode", "passthrough", "-q:v", "2", out / "%05d.jpg"])
     files = sorted(out.glob("*.jpg"))
     eng = RapidOCR(det_limit_side_len=736, det_limit_type="max", det_model_path=None)
     samples, crops = [], []
@@ -1221,7 +1235,7 @@ def grab_idx(idx, tail, out):
     expr = "+".join(f"eq(n,{i})" for i in idx)
     flt = out / "_filter.txt"
     flt.write_text(f"fps={FPS},select='{expr}'" + (f",{tail}" if tail else ""), encoding="utf-8")
-    r = run(["ffmpeg", "-y", "-v", "error", "-i", MP4, "-/filter:v", flt, "-fps_mode", "passthrough", "-q:v", "2",
+    r = run(["ffmpeg", "-y", "-v", "error", "-i", MP4, FILTER_OPT, flt, "-fps_mode", "passthrough", "-q:v", "2",
              out / "%05d.jpg"])
     files = sorted(out.glob("*.jpg"))
     if len(files) != len(idx):
