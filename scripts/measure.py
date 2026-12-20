@@ -718,7 +718,7 @@ def captions_precise(band, sp_words):
     Hs = even(720 * hb / Wf)
     flt = out / "_filter.txt"
     flt.write_text(f"fps={FPS},select='not(mod(n,{k}))',crop={Wf}:{hb}:0:{y0},scale=720:{Hs}:flags=area", encoding="utf-8")
-    run(["ffmpeg", "-y", "-v", "error", "-i", MP4, "-/filter:v", flt, "-fps_mode", "passthrough", "-q:v", "2", out / "%05d.jpg"])
+    run(["ffmpeg", "-y", "-v", "error", "-i", MP4, filter_file_opt(), flt, "-fps_mode", "passthrough", "-q:v", "2", out / "%05d.jpg"])
     files = sorted(out.glob("*.jpg"))
     eng = RapidOCR(det_limit_side_len=736, det_limit_type="max", det_model_path=None)
     samples, crops = [], []
@@ -1210,6 +1210,19 @@ def grid(items, cols, path, cell_w, label_h=44, pad=8, title=None):
     return str(path)
 
 
+def filter_file_opt():
+    """The ffmpeg option that reads a video filter from a file: -/filter:v from ffmpeg 7, -filter_script:v before."""
+    global _FILTER_OPT
+    if _FILTER_OPT is None:
+        r = run(["ffmpeg", "-hide_banner", "-version"])
+        m = re.search(r"ffmpeg version n?(\d+)", r.stdout or "")
+        _FILTER_OPT = "-filter_script:v" if (m and int(m.group(1)) < 7) else "-/filter:v"
+    return _FILTER_OPT
+
+
+_FILTER_OPT = None
+
+
 def grab_idx(idx, tail, out):
     """Frames at exact frame numbers (at FPS) through the filter tail, in one ffmpeg pass. {index: path}."""
     idx = sorted(set(int(i) for i in idx))
@@ -1221,7 +1234,7 @@ def grab_idx(idx, tail, out):
     expr = "+".join(f"eq(n,{i})" for i in idx)
     flt = out / "_filter.txt"
     flt.write_text(f"fps={FPS},select='{expr}'" + (f",{tail}" if tail else ""), encoding="utf-8")
-    r = run(["ffmpeg", "-y", "-v", "error", "-i", MP4, "-/filter:v", flt, "-fps_mode", "passthrough", "-q:v", "2",
+    r = run(["ffmpeg", "-y", "-v", "error", "-i", MP4, filter_file_opt(), flt, "-fps_mode", "passthrough", "-q:v", "2",
              out / "%05d.jpg"])
     files = sorted(out.glob("*.jpg"))
     if len(files) != len(idx):
