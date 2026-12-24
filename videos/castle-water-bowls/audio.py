@@ -1,6 +1,9 @@
 import numpy as np,soundfile as sf
 from scipy.signal import butter,sosfilt,resample_poly,fftconvolve
-SR=48000;N=2019*SR//30;out=np.zeros((N,2),np.float32);R=np.random.default_rng(7)
+import json
+WARP=np.array(json.load(open('web/warp.json')));SR=48000;N=len(WARP)*SR//30
+inv=lambda f:np.interp(f,WARP,np.arange(len(WARP)))  # story frame -> output frame
+out=np.zeros((N,2),np.float32);R=np.random.default_rng(7)
 T=lambda d:np.arange(int(d*SR))/SR
 def flt(x,lo=None,hi=None,o=2):
     if lo and hi:s=butter(o,[lo,hi],'band',fs=SR,output='sos')
@@ -10,7 +13,7 @@ def flt(x,lo=None,hi=None,o=2):
 nz=lambda d:R.standard_normal(int(d*SR))
 env=lambda t,a,d:np.minimum(1,t/a)*np.exp(-t/d)
 def put(x,f,g=1,pan=0,off=0):
-    i=int(f/30*SR+off*SR);x=np.asarray(x,np.float32)*g
+    i=int(inv(f)/30*SR+off*SR);x=np.asarray(x,np.float32)*g
     if i<0:x=x[-i:];i=0
     x=x[:max(0,N-i)];a=(pan+1)*np.pi/4;out[i:i+len(x),0]+=x*np.cos(a)*1.2;out[i:i+len(x),1]+=x*np.sin(a)*1.2
 fade=lambda x,a=.05,b=.05:x*np.minimum(1,np.minimum(np.arange(len(x))/(a*SR+1),(len(x)-np.arange(len(x)))/(b*SR+1)))
@@ -59,7 +62,7 @@ def fire(d):
     for k in range(int(d*16)):
         i=int(R.random()*(d-.05)*SR);c=flt(nz(.02),1500,7000)*np.exp(-T(.02)/.004);x[i:i+len(c)]+=c*R.random()
     return fade(x)
-S=lambda a,b:(b-a)/30
+S=lambda a,b:(inv(b)-inv(a))/30
 # ambience beds (all quiet, no music)
 put(birds(S(0,268)),0,.16);put(wind(S(70,268)),70,.5);put(murmur(S(84,262),110,12),84,.38)
 put(fire(S(205,266)),205,.5);put(murmur(S(266,522),190,14),266,.8)
@@ -139,10 +142,11 @@ put(pop(330),1994,.6);put(flt(nz(.12),500,3000)*env(T(.12),.002,.025),2003,1.3);
 ir=nz(.5)*np.exp(-T(.5)/.11);ir=flt(ir,200,5000);ir/=np.sqrt((ir**2).sum())
 wet=np.stack([fftconvolve(out[:,c],ir)[:N] for c in(0,1)],1);sfx=out+.14*wet
 # ---- mix: sfx locked to -6 dB (gated rms) against the voice ----
-v,sr=sf.read('work/am_fenrir.wav',dtype='float32');v=resample_poly(v,2,1);v=np.pad(v,(0,max(0,N-len(v))))[:N]
+v,sr=sf.read('work/voice.wav',dtype='float32')  # 48 kHz mono, untouched
+assert sr==SR;v=np.pad(v,(0,max(0,N-len(v))))[:N]
 def gr(x):
     m=x.mean(1) if x.ndim>1 else x;w=int(.1*SR);r=np.sqrt((m[:len(m)//w*w].reshape(-1,w)**2).mean(1));k=r>r.max()*10**(-35/20);return np.sqrt((r[k]**2).mean())
-gv=gr(v);pk=.7*np.abs(v).max();s=sfx*(gv*.5/gr(sfx))
+gv=gr(v);pk=min(.7*np.abs(v).max(),4.5*gv);s=sfx*(gv*.5/gr(sfx))
 for _ in range(6): # soft cap on hits, then re-check the level
     s=np.tanh(s/pk)*pk;s*=min(1.25,gv*.5/gr(s))
 s=np.clip(s,-pk,pk)

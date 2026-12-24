@@ -50,7 +50,8 @@ export function char(p,o={}){const k=cards[nc]||(cards[nc]=new Card());nc++;cons
  m.rotation.set(0,o.ry??Math.atan2(cam.position.x-m.position.x,cam.position.z-m.position.z),(o.rz||0),'YXZ');m.material.color.copy(cardTint).multiplyScalar(o.lit??1);m.castShadow=o.shadow!==false;
  k.blob.visible=o.blob!==0;k.blob.position.set(m.position.x,(o.gy??m.position.y)+.025,m.position.z);k.blob.scale.set(1.15*s*(o.blob||1),.7*s*(o.blob||1),1);return m;}
 export const blinkAt=(f,s)=>{const k=(f+s*37)%(88+s%5*9);return k<4?1:0};
-export const talkAt=(f,a,b)=>f<a||f>b?0:Math.abs(Math.sin(f*.93)+.5*Math.sin(f*1.71))*.75;
+export const clock={t:0};// real-time frame, not warped
+export const talkAt=(f,a,b)=>f<a||f>b?0:Math.abs(Math.sin(clock.t*.93)+.5*Math.sin(clock.t*1.71))*.75;
 // ---------- sprite pools ----------
 const pools={};export function sprite(tex,x,y,z,s,{r=0,a=1,c='#fff',add=false,sx=1,ink=false,ro=5,ry,fog=true}={}){const id=tex.uuid+add;const P=pools[id]||(pools[id]={l:[],n:0});let m=P.l[P.n];if(!m){m=new THREE.Mesh(new THREE.PlaneGeometry(1,1),bas({map:tex,transparent:true,depthWrite:false,side:THREE.DoubleSide,...(add?{blending:THREE.CustomBlending,blendSrc:THREE.SrcAlphaFactor,blendDst:THREE.OneFactor,blendSrcAlpha:THREE.ZeroFactor,blendDstAlpha:THREE.OneFactor}:noInkBlend)}));m.renderOrder=ro;P.l.push(m);scene.add(m);}
  P.n++;m.visible=true;m.position.set(x,y,z);m.scale.set(s*sx,s,1);if(ry==null){m.quaternion.copy(cam.quaternion);m.rotateZ(r);}else m.rotation.set(0,ry,r);m.material.opacity=a;m.material.color.set(c);return m;}
