@@ -1,0 +1,17 @@
+{
+  "name": "odd-genius-history-shorts",
+  "sources": [{"file": "cart", "duration_s": 66.9}, {"file": "oil", "duration_s": 64.6}, {"file": "rail", "duration_s": 65.2}],
+  "format": {"aspect": "9:16", "resolution": "720x1280", "fps": 30, "duration_s": [64, 67]},
+  "script": {
+    "archetype": "history story, mocked genius, late reveal",
+    "hook": {"first_word_s": 0.0, "words_first_3s": 10, "visual": "the hero mid-way through a baffling act"},
+    "cta": {"type": "none"},
+    "language": {"wpm_talking": 215, "tense": "present", "person": "third", "i_per_100": 0},
+    "template": ["Absurd act while danger approaches", "Authority mocks it with one joke", "Hero stays calm", "Critics look right", "Mechanism plus everyday comparison", "Danger hits, the act works, stop"]
+  },
+  "editing": {"transitions": [{"type": "crossfade", "frames": 8, "when": "most shot changes, both shots still moving"}], "camera": "always moving: push, crane, orbit, follow", "scene_change_s": [2, 5]},
+  "type": {"captions": {"font_match": "Libre Franklin Black (match, not confirmed)", "case": "sentence", "y_centre_pct": 70.5, "text_height_pct": 4.4, "words": 1, "max_words": 3, "hold_s": 0.25, "fill": "#FFFFFF", "stroke": "#000000 thick", "highlight": null, "entrance": "cut on"}},
+  "look": {"characters": "flat 2D cut-outs, thick outlines", "sets": "lit stylised 3D", "brightness": 0.44, "saturation": 0.47},
+  "sound": {"lufs_mix": -14.1, "non_voice_layer_db_vs_voice": -20, "talking_pct": 99.7},
+  "confidence": {"measured": ["format", "script.language", "script.hook.words_first_3s", "type.captions.y_centre_pct", "type.captions.hold_s", "sound"], "seen": ["editing", "look", "type.captions.entrance"], "inferred": ["type.captions.font_match", "script.template"]}
+}
