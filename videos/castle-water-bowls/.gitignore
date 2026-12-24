@@ -1,0 +1,9 @@
+node_modules/
+three/
+frames/
+tts/
+*.wav
+*.woff2
+package*.json
+__pycache__/
+*.mp4
