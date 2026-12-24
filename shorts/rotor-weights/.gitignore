@@ -1,0 +1,5 @@
+work/*
+!work/PLAN.md
+!work/words.json
+node_modules/
+out/

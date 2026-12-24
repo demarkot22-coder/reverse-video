@@ -1,0 +1,12 @@
+<style>@font-face{font-family:LF;font-weight:900;src:url(/node_modules/@fontsource/libre-franklin/files/libre-franklin-latin-900-normal.woff2)}body{margin:0;background:#a8dcf5}canvas{width:300px}</style><body><script type=module>
+import * as K from './cast.js';await document.fonts.load('900 40px LF');
+const add=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'));document.body.append(c)};
+const P=K.PROPS;
+add(800,1000,g=>K.drawChar(g,K.CAST.mech,{eyes:'flat',mouth:'none',rh:[610,560],rp:P.wrench(.5),look:[.5,.2]}));
+add(800,1000,g=>K.drawChar(g,K.CAST.loud,{eyes:'open',mouth:'talk',lh:[200,560],lp:P.point(-.7),brow:.5}));
+add(800,1000,g=>K.drawChar(g,K.CAST.tall,{eyes:'flat',mouth:'smirk',lh:[330,700],rh:[470,700]}));
+add(800,1000,g=>K.drawChar(g,K.CAST.smol,{eyes:'happy',mouth:'grin'}));
+add(800,1000,g=>K.drawChar(g,K.CAST.loud,{eyes:'wide',mouth:'scream',sweat:1,hat:.6,rh:[640,620],rp:P.will(1),lh:[190,380]}));
+add(800,1000,g=>K.drawChar(g,K.CAST.mech,{eyes:'flat',mouth:'none',rp:P.mug,rh:[520,620]}));
+add(1000,1000,g=>K.drawElephant(g,1));add(800,640,g=>K.drawCat(g,.5,1));add(600,600,g=>K.drawSheep(g,1));add(300,220,g=>K.drawSnail(g,1));add(600,600,g=>K.drawArm(g,K.CAST.mech,0));add(600,600,g=>K.drawArm(g,K.CAST.mech,1));
+window.ready=1</script>
