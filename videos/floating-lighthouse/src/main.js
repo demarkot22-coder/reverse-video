@@ -25,7 +25,10 @@ void main(){float d=texture2D(z,u).r;float v=cn*cf/(cf-d*(cf-cn));float k=clamp(
  float lu=dot(c,vec3(.3,.59,.11));c=mix(vec3(lu),c,1.16);c=max(c,0.);c=mix(c,1.-exp(-(c-.72)/.28)*.28,step(.72,c));vec2 q=u-.5;c*=1.-dot(q,q)*.62;c*=1.-dark;c=pow(c,vec3(1./2.2));c=mix(c,c*c*(3.-2.*c),.22);gl_FragColor=vec4(c,1.);}`);
 function pass(m,to){qm.material=m;r.setRenderTarget(to);r.render(qs,qc)}
 const V=(...a)=>new T.Vector3(...a);
-window.renderAt=(t)=>{
+const warp=await fetch('warp.json').then(r=>r.ok?r.json():null).catch(()=>null);
+const toOld=s=>{if(!warp)return s;const f=Math.min(warp.map.length-1,Math.max(0,s*30)),i=Math.floor(f),j=Math.min(i+1,warp.map.length-1);return warp.map[i]+(warp.map[j]-warp.map[i])*(f-i)};
+// now = seconds in the finished video; t = the same moment on the timeline shots.js was written for
+window.renderAt=(now)=>{const t=toOld(now);
  const X={w,T,V,t,FL,wave,chars:[],panels:'auto'};C.forEach(c=>c.m.visible=false);let ci=0;
  // defaults
  Object.assign(X,{env:['day','day',0],lensA:0,lensY:1.26,mercY:0,wheels:1,wheelA:0,lamp:0,beam:0,beamA:0,glow:.12,inside:false,ship:null,rock:0,flash:0,bolt:null,cut:false,flasks:0,shR:0,focus:null,dof:1,fov:46,shake:1,white:0,dark:0,over:null,tub:null,scale:null,arrows:null,plate:null,smoke:true,tint:null,mercFlow:0});
@@ -67,9 +70,9 @@ window.renderAt=(t)=>{
  blur.uniforms.th.value=1;blur.uniforms.t.value=b2.texture;blur.uniforms.d.value.set(1.3/(OW/12),0);pass(blur,b3);blur.uniforms.th.value=0;blur.uniforms.t.value=b3.texture;blur.uniforms.d.value.set(0,1.3/(OH/12));pass(blur,b4);
  const u=comp.uniforms;u.t.value=rt.texture;u.b.value=b2.texture;u.l.value=b4.texture;u.z.value=rt.depthTexture;u.f.value=X.focus||cd;u.fr.value=X.dof*(X.inside?.75:.5);u.wh.value=X.white;{const q=V(0,FL+2.9,0).project(cam);u.fp.value.set(q.z<1?q.x*.5+.5:1.2,q.z<1?q.y*.5+.5:.8);if(X.fp)u.fp.value.set(...X.fp)}u.dark.value=X.dark;pass(comp,null);
  g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.drawImage(gc,0,0,OW,OH);g.setTransform(SC,0,0,SC,0,0);
- if(e.rain>0&&!X.noRain){const q=rng(Math.round(t*30)+5);g.strokeStyle='#cfdcff';g.lineCap='round';const n=(X.inside?0:130)*e.rain;for(let i=0;i<n;i++){const x=q()*1300-100,y=q()*2100-100,l=50+q()*110;g.globalAlpha=.1+q()*.28;g.lineWidth=1.5+q()*3;g.beginPath();g.moveTo(x,y);g.lineTo(x-l*.24,y+l);g.stroke()}g.globalAlpha=1}
+ if(e.rain>0&&!X.noRain){const q=rng(Math.round(now*30)+5);g.strokeStyle='#cfdcff';g.lineCap='round';const n=(X.inside?0:130)*e.rain;for(let i=0;i<n;i++){const x=q()*1300-100,y=q()*2100-100,l=50+q()*110;g.globalAlpha=.1+q()*.28;g.lineWidth=1.5+q()*3;g.beginPath();g.moveTo(x,y);g.lineTo(x-l*.24,y+l);g.stroke()}g.globalAlpha=1}
  if(X.over)X.over(g);
- if(!Q.get('nocap')){let c=null;for(const q of caps)if(t>=q[0]-.03)c=q;if(c&&t<c[2]+.55){g.font='900 68px LF';g.textAlign='center';g.textBaseline='alphabetic';g.lineJoin='round';const y=1376;g.fillStyle='#000';g.strokeStyle='#000';g.lineWidth=17;g.globalAlpha=.55;g.strokeText(c[1],543,y+7);g.globalAlpha=1;g.lineWidth=15;g.strokeText(c[1],540,y);g.fillStyle='#fff';g.fillText(c[1],540,y)}}
+ if(!Q.get('nocap')){let c=null;for(const q of caps)if(now>=q[0]-.03)c=q;if(c&&now<c[2]+.55){g.font='900 68px LF';g.textAlign='center';g.textBaseline='alphabetic';g.lineJoin='round';const y=1376;g.fillStyle='#000';g.strokeStyle='#000';g.lineWidth=17;g.globalAlpha=.55;g.strokeText(c[1],543,y+7);g.globalAlpha=1;g.lineWidth=15;g.strokeText(c[1],540,y);g.fillStyle='#fff';g.fillText(c[1],540,y)}}
 };
 window.grab=(t,q=.94)=>{renderAt(t);return out.toDataURL('image/jpeg',q).slice(23)};
 window.ready=1;

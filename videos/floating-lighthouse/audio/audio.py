@@ -1,6 +1,8 @@
 import numpy as np,soundfile as sf
 from scipy.signal import butter,sosfilt,resample_poly
-SR=48000;D=64.2;N=int(D*SR);r=np.random.default_rng(3)
+import json
+A=json.load(open('warp_anchors.json'));M=lambda t:float(np.interp(t,A['old'],A['new']))  # shot timeline -> finished video
+SR=48000;D=A['end'];N=int(D*SR);r=np.random.default_rng(3)
 sfx=np.zeros((N,2));mus=np.zeros((N,2))
 T=lambda d:np.arange(int(d*SR))/SR
 def bp(x,lo,hi,o=2):
@@ -26,8 +28,9 @@ def clank(f=320,d=.5): return ding(f,d,((1,.7),(1.52,.6),(2.33,.6),(3.67,.4),(5.
 def thunder(d=2.6):
     t=T(d);x=bp(nz(d),0,220,3)*3*(np.exp(-t*1.5)*(1+.7*np.interp(t,np.linspace(0,d,26),r.random(26)*2-1)));return x+bp(nz(d),400,3500)*np.exp(-t*14)*1.2
 def amb(a,b,lo,hi,g,mod=.3,fr=.25,fa=.4):
+    a,b=M(a),M(b)
     d=b-a;t=T(d);x=np.stack([bp(nz(d),lo,hi) for _ in 'ab'],1);m=1+mod*np.sin(2*np.pi*fr*t+r.random()*6);e=np.minimum(1,t/fa)*np.minimum(1,(d-t)/fa);i=int(a*SR);x=(x*(m*e)[:,None])[:N-i];sfx[i:i+len(x)]+=x*g
-P=lambda *a,**k:put(sfx,*a,**k)
+P=lambda x,t,*a,**k:put(sfx,x,M(t),*a,**k)
 # ambience
 amb(0,27.7,150,700,.018);amb(7.3,12.7,200,1800,.11,.6,.35);amb(27.6,31.45,150,1500,.17,.5,.5);amb(28.2,34.05,2500,9000,.055,.1);amb(31.4,34.05,150,1200,.15,.5,.45)
 amb(34.05,38.65,150,900,.05,.3,.4);amb(38.6,42.35,300,2500,.03,.4,.2);amb(48.6,51.5,150,900,.05);amb(51.5,58.8,200,1600,.15,.5,.5);amb(51.5,58.8,2500,9000,.055,.1);amb(58.8,64.1,150,900,.045)
@@ -81,7 +84,7 @@ def pad(f,d):t=T(d);return sum(np.sin(2*np.pi*f*k*(1+.0008*k)*t+k)/k**1.4 for k 
 m=lambda n:440*2**((n-69)/12);B=60/112/2
 Dm,Gm,A7,Bb,F,C=(50,53,57),(55,58,62),(57,61,64),(58,62,65),(53,57,60),(48,52,55)
 def groove(a,b,ch,g=1,dens=1,oct=12):
-    i=0;t=a
+    a,b=M(a),M(b);i=0;t=a
     while t<b-.05:
         c=ch[(i//8)%len(ch)];s=i%8
         if s in(0,4):put(mus,piz(m(c[0]-12 if s==0 else c[2]-24+12)),t,.5*g,-.1)
@@ -90,16 +93,16 @@ def groove(a,b,ch,g=1,dens=1,oct=12):
         i+=1;t+=B
 groove(0,12.6,[Dm,Dm,Gm,A7]);groove(12.7,24.7,[Dm,Bb,Gm,A7],1.05)
 for a,b,c in((27.6,31.4,(38,45,50)),(31.4,34.0,(37,44,49)),(51.5,54.6,(41,48,57)),(54.6,58.8,(38,45,53))):
-    for n in c:put(mus,pad(m(n),b-a+.3),a,.2)
-for i in range(int((58.6-52.7)/B)):put(mus,piz(m(38 if i%8<6 else 37),.25),52.7+i*B,.5)
-for i in range(int((34-28.5)/(B*2))):put(mus,piz(m(38),.3),28.5+i*2*B,.45)
+    for n in c:put(mus,pad(m(n),M(b)-M(a)+.3),M(a),.2)
+for i in range(int((M(58.6)-M(52.7))/B)):put(mus,piz(m(38 if i%8<6 else 37),.25),M(52.7)+i*B,.5)
+for i in range(int((M(34)-M(28.5))/(B*2))):put(mus,piz(m(38),.3),M(28.5)+i*2*B,.45)
 groove(34.1,38.5,[Dm,A7],.9);groove(38.7,42.3,[F,C],1.1,oct=24);groove(42.4,48.5,[F,Bb,C,F],1)
-for i in range(26):put(mus,mar(m([50,53,57,62,65,69][i%6]+(i//6)*2+12),.4),48.7+i*.108,.12+.012*i,(-1)**i*.3)
+for i in range(26):put(mus,mar(m([50,53,57,62,65,69][i%6]+(i//6)*2+12),.4),M(48.7+i*.108),.12+.012*i,(-1)**i*.3)
 for a,c in((51.56,(53,57,60,65)),(51.83,(55,58,62,67)),(52.11,(57,61,64,69))):
-    for n in c:put(mus,mar(m(n+12),.9),a,.35);put(mus,piz(m(n-12),.8),a,.25)
+    for n in c:put(mus,mar(m(n+12),.9),M(a),.35);put(mus,piz(m(n-12),.8),M(a),.25)
 groove(58.9,62.0,[Dm,A7],.95);groove(62.1,63.75,[Dm],1.1,oct=24)
-for n in(38,50,62,74):put(mus,piz(m(n),.35),63.8,.45)
-v,_=sf.read('narr.wav');v=v if v.ndim==1 else v[:,0];v=np.pad(v,(0,max(0,N-len(v))))[:N]
+for n in(38,50,62,74):put(mus,piz(m(n),.35),M(63.8),.45)
+v,_=sf.read('vo/narr.wav');v=v if v.ndim==1 else v[:,0];v=np.pad(v,(0,max(0,N-len(v))))[:N]
 rm=lambda x:np.sqrt((x[np.abs(x)>1e-3]**2).mean())
 vr=rm(v);mus*=vr*10**(-19/20)/rm(mus);
 e=np.abs(v);k=int(.12*SR);e=np.convolve(e,np.ones(k)/k,'same');duck=1-.4*np.clip(e/vr*1.2,0,1)
