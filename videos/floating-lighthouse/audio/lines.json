@@ -1,0 +1,116 @@
+[
+ {
+  "id": "hook",
+  "text": "He poured liquid metal into a lighthouse, until a four ton lens started to float.",
+  "s": 0,
+  "e": 4.237
+ },
+ {
+  "id": "slow",
+  "text": "You see, this lens is so heavy, it grinds around on iron wheels, and ships only get one flash a minute.",
+  "s": 4.337,
+  "e": 9.713
+ },
+ {
+  "id": "rocks",
+  "text": "And on this coast, a minute in the dark is plenty of time to hit the rocks.",
+  "s": 9.773,
+  "e": 13.196
+ },
+ {
+  "id": "insp",
+  "text": "He's the new keeper, and when the inspector climbs three hundred steps and finds a lamp room full of mercury, his face goes red.",
+  "s": 13.316,
+  "e": 19.534
+ },
+ {
+  "id": "tub",
+  "text": "You've turned my lighthouse into a bathtub!",
+  "s": 19.614,
+  "e": 21.399
+ },
+ {
+  "id": "wheels",
+  "text": "But he doesn't even look up. He just pulls out the wheels, one by one.",
+  "s": 21.579,
+  "e": 24.905
+ },
+ {
+  "id": "dive",
+  "text": "The inspector dives for the stairs, and waits for the crash.",
+  "s": 24.985,
+  "e": 27.589
+ },
+ {
+  "id": "nothing",
+  "text": "But nothing falls.",
+  "s": 28.039,
+  "e": 28.957
+ },
+ {
+  "id": "storm",
+  "text": "Then that night, a storm rolls in, with a passenger ship heading straight for the reef.",
+  "s": 29.177,
+  "e": 33.076
+ },
+ {
+  "id": "black",
+  "text": "The captain searches for the light, and all he sees is black.",
+  "s": 33.156,
+  "e": 35.857
+ },
+ {
+  "id": "four",
+  "text": "It takes four men to turn that thing! the inspector screams.",
+  "s": 35.977,
+  "e": 38.63
+ },
+ {
+  "id": "finger",
+  "text": "And the keeper just holds up one finger.",
+  "s": 38.71,
+  "e": 40.63
+ },
+ {
+  "id": "ball",
+  "text": "Ever tried to push a beach ball underwater? The water shoves it right back up.",
+  "s": 40.83,
+  "e": 44.623
+ },
+ {
+  "id": "merc",
+  "text": "Mercury is thirteen times heavier than water, so it shoves thirteen times harder. Hard enough to hold up four tons of glass.",
+  "s": 44.703,
+  "e": 51.208
+ },
+ {
+  "id": "push",
+  "text": "So he gives it one little push, and the whole thing starts to spin.",
+  "s": 51.328,
+  "e": 54.277
+ },
+ {
+  "id": "flash",
+  "text": "Flash. Flash. Flash.",
+  "s": 54.397,
+  "e": 55.543
+ },
+ {
+  "id": "ahead",
+  "text": "Out at sea, the captain finally sees them. Rocks, dead ahead!",
+  "s": 55.643,
+  "e": 58.634
+ },
+ {
+  "id": "scrape",
+  "text": "He throws the wheel over, and the ship scrapes past with a foot to spare.",
+  "s": 58.714,
+  "e": 61.927
+ },
+ {
+  "id": "end",
+  "text": "And back in the tower, the inspector leans on the lens to catch his breath, and it takes him with it.",
+  "s": 62.077,
+  "e": 66.785
+ }
+]

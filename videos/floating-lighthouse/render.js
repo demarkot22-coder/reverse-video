@@ -1,0 +1,5 @@
+// node render.js scale fps from to out.mp4 quality
+const {chromium}=require('playwright'),{spawn}=require('child_process');(async()=>{const [,,s,fps,a,b,o,q]=process.argv;const br=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});const p=await br.newPage();p.on('pageerror',e=>{console.log('ERR',e.message);process.exit(1)});await p.goto(`http://localhost:8123/index.html?s=${s}`);await p.waitForFunction('window.ready',null,{timeout:60000});
+const f=spawn('ffmpeg',['-v','error','-y','-f','image2pipe','-c:v','mjpeg','-framerate',fps,'-i','-','-vf','scale=out_range=tv:out_color_matrix=bt709,format=yuv420p','-c:v','libx264','-preset','veryfast','-crf',q||'14','-g','30','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709',o]);f.stderr.on('data',d=>console.log(''+d));
+for(let i=+a;i<+b;i++){const d=await p.evaluate(x=>grab(x,.95),(i+.001)/fps);if(!f.stdin.write(Buffer.from(d,'base64')))await new Promise(r=>f.stdin.once('drain',r))}
+f.stdin.end();await new Promise(r=>f.on('close',r));await br.close();console.log('done',o)})()
