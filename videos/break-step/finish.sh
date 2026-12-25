@@ -1,8 +1,11 @@
 #!/bin/bash
-# finish.sh <frames dir> <mix.wav> <out.mp4> : linear gain to about -14 LUFS, peak limiter, encode, QA
-set -e; F=$1; M=$2; O=$3
-g(){ ffmpeg -hide_banner -i "$1" -af "$2ebur128" -f null - 2>&1 | grep -E "^ +I:" | tail -1 | awk '{print $2}'; }
-I=$(g "$M" ""); G=$(python3 -c "print(round(-14-($I),2))"); C="volume=${G}dB,alimiter=limit=0.84:attack=2:release=60:level=0,"
-I2=$(g "$M" "$C"); G=$(python3 -c "print(round($G+(-14-($I2)),2))"); C="volume=${G}dB,alimiter=limit=0.84:attack=2:release=60:level=0"
-ffmpeg -v error -y -framerate 30 -i "$F/f%04d.jpg" -i "$M" -af "$C" -c:v libx264 -preset fast -crf 19 -pix_fmt yuv420p -color_primaries bt709 -color_trc bt709 -colorspace bt709 -vf "scale=out_color_matrix=bt709:out_range=tv" -c:a aac -b:a 192k -ar 48000 -shortest -movflags +faststart "$O"
-ffmpeg -hide_banner -i "$O" -af ebur128=peak=true -vf "scale=270:-1,freezedetect=n=0.0008:d=0.35,blackdetect=d=0.05" -f null - 2>&1 | grep -E "^ +(I|Peak|LRA):|freeze|black_start|Duration" || true
+# finish.sh <frames dir> <mix.wav> <out.mp4> : gain to about -14 LUFS, oversampled peak limiter, encode, QA
+# (the default AAC coder overshoots by 5 dB on the bang at 0:43.9, hence -aac_coder fast)
+set -e; F=$1; M=$2; O=$3; T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
+ffmpeg -v error -y -framerate 30 -i "$F/f%04d.jpg" -c:v libx264 -preset veryfast -crf 23 -maxrate 9M -bufsize 18M -pix_fmt yuv420p -color_primaries bt709 -color_trc bt709 -colorspace bt709 -vf "scale=out_color_matrix=bt709:out_range=tv" "$T/v.mp4" &
+G=3.5; for i in 1 2 3; do
+ ffmpeg -v error -y -i "$M" -af "volume=${G}dB,aresample=192000,alimiter=limit=0.72:attack=3:release=80:level=0,aresample=48000" -c:a aac -aac_coder fast -b:a 256k "$T/a.m4a"
+ I=$(ffmpeg -hide_banner -i "$T/a.m4a" -af ebur128 -f null - 2>&1 | grep -E "^ +I:" | tail -1 | awk '{print $2}'); G=$(python3 -c "print(round($G+(-14-($I)),2))"); done
+wait; ffmpeg -v error -y -i "$T/v.mp4" -i "$T/a.m4a" -c copy -shortest -movflags +faststart "$O"
+ffmpeg -hide_banner -i "$O" -vn -af ebur128=peak=true -f null - 2>&1 | grep -E "^ +(I|Peak|LRA):" &
+ffmpeg -hide_banner -i "$O" -an -vf "scale=270:-1,freezedetect=n=0.0008:d=0.35,blackdetect=d=0.05" -f null - 2>&1 | grep -E "freeze|black_start|Duration" & wait
