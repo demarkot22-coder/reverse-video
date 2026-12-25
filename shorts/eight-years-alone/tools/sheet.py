@@ -1,0 +1,5 @@
+"""contact sheet: python sheet.py <framesDir> <out.jpg> <cols> <thumb width> [frame,frame,...]"""
+import sys; from pathlib import Path; from PIL import Image, ImageDraw, ImageFont
+d, out, cols, tw = Path(sys.argv[1]), sys.argv[2], int(sys.argv[3]), int(sys.argv[4]); fs = [d / f"f{int(x):05d}.jpg" for x in sys.argv[5].split(",")] if len(sys.argv) > 5 else sorted(d.glob("f*.jpg")); th = tw * 16 // 9; pad = 6; rows = -(-len(fs) // cols); im = Image.new("RGB", (cols * (tw + pad) + pad, rows * (th + pad) + pad), "#1c1420"); dr = ImageDraw.Draw(im); ft = ImageFont.truetype(str(Path(__file__).parent.parent / "web/fonts/Rubik.ttf"), max(11, tw // 15))
+for i, f in enumerate(fs): x, y = pad + i % cols * (tw + pad), pad + i // cols * (th + pad); im.paste(Image.open(f).resize((tw, th), Image.LANCZOS), (x, y)); s = int(f.stem[1:]) / 30; t = f"{int(s // 60)}:{s % 60:04.1f}"; b = dr.textbbox((x + 6, y + 5), t, font=ft); dr.rectangle([b[0] - 4, b[1] - 3, b[2] + 4, b[3] + 3], fill="#1c1420"); dr.text((x + 6, y + 5), t, font=ft, fill="#ffe08a")
+im.save(out, quality=90)

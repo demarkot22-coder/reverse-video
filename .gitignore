@@ -4,3 +4,10 @@ __pycache__/
 teardowns/*/work/
 .DS_Store
 examples/*/work/
+# shorts/: the code is versioned, the owner's words, voice and finished video are not
+shorts/*/voice.*
+shorts/*/script.txt
+shorts/*/web/words.json
+shorts/*/work/
+shorts/*/out/
+shorts/*/stills/

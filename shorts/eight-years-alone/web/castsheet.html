@@ -1,0 +1,25 @@
+<!doctype html><body style="margin:0;background:#8ccbd6"><canvas id=c width=2100 height=1500></canvas><script type=module>
+import * as C from './cast.js';
+const ctx=document.getElementById('c').getContext('2d'); ctx.fillStyle='#9fd3cf'; ctx.fillRect(0,0,2100,1500);
+const S=.56; const put=(col,row,fn)=>{ctx.save();ctx.translate(175+col*350,470+row*500);ctx.scale(S,S);fn();ctx.restore();};
+const H=(c,r,p)=>put(c,r,()=>C.drawHuman(ctx,{t:.3,...p}));
+H(0,0,{});
+H(1,0,{turn:.5,eyes:'wide',brow:'up',mouth:'o',handL:[-150,-330],handR:[150,-330],gripL:'open',gripR:'open',lookX:.4});
+H(2,0,{propR:'conch',handR:[120,-420],propRotR:-.6,frontR:true,turn:-.3,mouth:'shout',brow:'up',eyes:'open',sand:1});
+H(3,0,{lean:.35,turn:.6,brow:'angry',propR:'hammer',handR:[170,-330],propRotR:.4,footL:[-70,0],footR:[60,0]});
+H(4,0,{beard:.35,hairLen:.4,tatter:.6,brow:'one',mouth:'smirk',propR:'cup',handR:[80,-260],frontR:true});
+H(5,0,{beard:.7,hairLen:.8,tatter:1,leaf:1,hat:'leaf',eyes:'happy',mouth:'smile',propL:'spear',handL:[-120,-210]});
+H(0,1,{beard:1.15,hairLen:1,tatter:1,leaf:1,band:1,eyes:'shine',brow:'up',mouth:'o',bushy:.6});
+H(1,1,{outfit:'captain',hat:'captain',hair:'white',hairLen:.35,beard:.12,propR:'spyglass',handR:[90,-395],frontR:true,brow:'up',eyes:'half'});
+H(2,1,{outfit:'crew',hat:'cap',hair:'ginger',eyes:'half',mouth:'flat',beard:0});
+H(3,1,{outfit:'cook',hat:'pot',propR:'ladle',handR:[130,-260],eyes:'half',mouth:'frown'});
+H(4,1,{hat:'paper',propR:'hammer',handR:[125,-250],eyes:'side'});
+H(5,1,{soot:1,beard:.9,hairLen:.7,tatter:1,leaf:1,eyes:'half',mouth:'flat'});
+put(0,2,()=>C.drawCrab(ctx,{sx:1.5,sy:1.5}));
+put(1,2,()=>C.drawCrab(ctx,{sx:1.5,sy:1.5,eyes:'angry',mouth:'frown',clawL:[-96,-120,-.3,.9],clawR:[96,-120,.3,.9]}));
+put(2,2,()=>C.drawCrab(ctx,{sx:1.5,sy:1.5,hat:'coconut',eyes:'wide',clawR:[70,-128,-.7,.2]}));
+put(3,2,()=>C.drawGoat(ctx,{chew:.2,sx:1.2,sy:1.2}));
+put(4,2,()=>{C.drawGull(ctx,{x:-120});C.drawGull(ctx,{x:110,y:-100,fly:1,flap:.6});C.drawChick(ctx,{x:0,y:-10,s:1.3});});
+put(5,2,()=>C.drawBigFish(ctx,{y:-150,sx:.55,sy:.55}));
+window.ready=true;
+</script>
