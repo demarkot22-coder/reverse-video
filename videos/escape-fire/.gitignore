@@ -1,0 +1,8 @@
+work/*
+!work/script.txt
+!work/voice.wav
+frames/
+stills/
+models/
+node_modules/
+*.mp4
