@@ -1,0 +1,9 @@
+node_modules/
+out/
+*.node
+# the narration and the finished film stay out of the repository
+*.mp3
+*.wav
+*.m4a
+*.mp4
+*.mkv

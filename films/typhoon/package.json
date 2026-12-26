@@ -1,0 +1,25 @@
+{
+  "name": "typhoon-short",
+  "private": true,
+  "version": "1.0.0",
+  "description": "A 67-second animated short drawn entirely in code (three.js), rendered on a plain CPU.",
+  "type": "module",
+  "scripts": {
+    "setup": "bash render/setup.sh",
+    "typecheck": "tsc --noEmit",
+    "stills": "EGL_PLATFORM=surfaceless node render/render.mjs stills",
+    "film": "bash render/film.sh",
+    "finish": "bash render/finish.sh",
+    "check:captions": "node render/render.mjs build && EGL_PLATFORM=surfaceless node render/capcheck.mjs",
+    "check:flashes": "python3 render/flashcheck.py"
+  },
+  "dependencies": {
+    "@napi-rs/canvas": "1.2.1",
+    "esbuild": "0.28.1",
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "@types/three": "0.187.0",
+    "typescript": "5.8.2"
+  }
+}

@@ -1,0 +1,8 @@
+// node render/capcheck.mjs   (after a build)
+// Where does a caption sit on a face? No drawing: only the cameras and the cast are placed, 10 times a second.
+import path from 'node:path'; import { createRequire } from 'node:module'; import { shims, screen } from './gl.mjs';
+const ROOT = path.resolve(import.meta.dirname, '..'); const req = createRequire(ROOT + '/package.json'); const cm = req('@napi-rs/canvas'); await shims(cm, ROOT + '/fonts');
+const { typhoon } = await import('../out/typhoon.mjs'); const f = await typhoon.create(screen(108, 192), { width: 108, height: 192, scale: 1 }); f.core.view = () => {}; f.core.finish = () => {}; f.paint = () => {};
+const m = cm.createCanvas(10, 10).getContext('2d'); m.font = '900 78px CapSans'; const W = typhoon.words, Y = [0.705 - 0.024, 0.705 + 0.021]; const bad = new Map(); let n = 0, hit = 0;
+for (let t = 0; t < typhoon.duration; t += 0.1) { const w = W.findLast((x) => t >= x.s - 0.1); if (!w || t > w.e + 0.35) continue; n++; f.frame(t, 30, 0); const hw = m.measureText(w.w + w.p).width / 1080 / 2; for (const [k, x0, y0, x1, y1] of f.faces()) { const ox = Math.min(x1, 0.5 + hw) - Math.max(x0, 0.5 - hw), oy = Math.min(y1, Y[1]) - Math.max(y0, Y[0]); if (ox > 0.03 && oy > 0.008) { hit++; const id = f.shotsAt(t)[0][0].id.slice(0, 34) + ' | ' + k; if (!bad.has(id)) bad.set(id, []); bad.get(id).push([t.toFixed(1), ((y0 + y1) / 2).toFixed(2)]); } } }
+console.log(n, 'moments checked,', hit, 'overlaps'); for (const [k, v] of bad) console.log(k.padEnd(48), v.length, 'x', v[0][0] + '-' + v[v.length - 1][0], 'face centre y', v[Math.floor(v.length / 2)][1]); process.exit(0);
